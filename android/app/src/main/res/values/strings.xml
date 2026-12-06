@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Neon 3D</string>
-    <string name="title_activity_main">Neon 3D</string>
+    <string name="app_name">Dark Caliber</string>
+    <string name="title_activity_main">Dark Caliber</string>
     <string name="package_name">com.furkan.neon3d</string>
     <string name="custom_url_scheme">com.furkan.neon3d</string>
 </resources>

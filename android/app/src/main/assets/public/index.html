@@ -3,49 +3,85 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
-<title>Silent Caliber: Noir Sniper</title>
+<title>Dark Caliber</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#05070a;font-family:sans-serif;color:#e2e8f0;touch-action:none}
 canvas{display:block;width:100vw;height:100vh}
-#hud{position:fixed;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;z-index:10;pointer-events:none}
-.box{background:rgba(8,12,18,0.78);border:1px solid rgba(148,163,184,0.28);padding:8px 14px;border-radius:4px;font-size:12px;letter-spacing:1.5px;backdrop-filter:blur(4px)}
-.box strong{color:#f8fafc;font-size:14px}
+#hud{position:fixed;top:12px;left:18px;right:18px;display:flex;justify-content:space-between;z-index:10;pointer-events:none}
+.box{background:rgba(8,12,18,0.82);border:1px solid rgba(148,163,184,0.3);padding:6px 14px;border-radius:4px;font-size:12px;letter-spacing:1.2px}
 .windVal{color:#38bdf8;font-weight:700}
-#controls{position:fixed;bottom:22px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-end;z-index:12;pointer-events:none}
-.btnCtrl{pointer-events:auto;background:rgba(10,15,22,0.85);border:1.5px solid rgba(203,213,225,0.45);color:#f8fafc;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;font-weight:700;letter-spacing:1px;box-shadow:0 6px 24px rgba(0,0,0,0.7)}
-#breathBtn{width:76px;height:76px;font-size:11px;border-color:#38bdf8;color:#7dd3fc}
-#breathBtn.active{background:rgba(56,189,248,0.25);box-shadow:0 0 20px rgba(56,189,248,0.5)}
-#zoomBtn{width:64px;height:64px;font-size:12px;margin-bottom:6px}
-#fireBtn{width:88px;height:88px;font-size:14px;border-color:#ef4444;color:#fca5a5;background:rgba(127,29,29,0.35)}
-#fireBtn:active{background:rgba(239,68,68,0.55);transform:scale(0.95)}
-#overlay{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,rgba(15,23,34,0.94),rgba(3,5,8,0.99));display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;z-index:30;text-align:center}
-.tag{font-size:11px;letter-spacing:4px;color:#ef4444;font-weight:700;margin-bottom:8px}
-h1{font-size:32px;font-weight:300;letter-spacing:6px;color:#f8fafc;margin-bottom:14px}
-#storyCard{background:rgba(15,23,34,0.85);border-left:3px solid #ef4444;padding:16px;max-width:340px;text-align:left;margin-bottom:18px;font-size:13px;line-height:1.65;color:#cbd5e1}
-#weaponRow{display:flex;gap:8px;margin-bottom:22px;max-width:340px;width:100%}
-.wCard{flex:1;background:rgba(15,23,34,0.8);border:1
-
-cat << 'EOF' >> www/index.html
-const weapons=[{name:"M24 SWS",drop:0.011,windFactor:0.012,recoil:28,boltTime:55,ammo:5},{name:"DRAGUNOV SVD",drop:0.013,windFactor:0.014,recoil:36,boltTime:28,ammo:8},{name:"BARRETT M82A1",drop:0.006,windFactor:0.007,recoil:48,boltTime:68,ammo:4}];
+#controls{position:fixed;bottom:16px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:flex-end;z-index:12;pointer-events:none}
+.btnCtrl{pointer-events:auto;background:rgba(10,15,22,0.88);border:1.5px solid rgba(203,213,225,0.5);color:#f8fafc;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;font-weight:700;box-shadow:0 4px 18px rgba(0,0,0,0.8)}
+#breathBtn{width:68px;height:68px;font-size:10px;border-color:#38bdf8;color:#7dd3fc}
+#breathBtn.active{background:rgba(56,189,248,0.3);box-shadow:0 0 18px rgba(56,189,248,0.6)}
+#zoomBtn{width:56px;height:56px;font-size:12px}
+#fireBtn{width:80px;height:80px;font-size:14px;border-color:#ef4444;color:#fca5a5;background:rgba(127,29,29,0.45)}
+#overlay{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,rgba(15,23,34,0.95),rgba(3,5,8,0.99));display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;z-index:30;text-align:center}
+.tag{font-size:11px;letter-spacing:3px;color:#ef4444;font-weight:700;margin-bottom:4px}
+h1{font-size:28px;font-weight:300;letter-spacing:6px;color:#f8fafc;margin-bottom:8px}
+#storyCard{background:rgba(15,23,34,0.88);border-left:3px solid #ef4444;padding:10px 14px;max-width:540px;text-align:left;margin-bottom:12px;font-size:12px;line-height:1.5;color:#cbd5e1}
+#weaponRow{display:flex;gap:10px;margin-bottom:14px;max-width:540px;width:100%}
+.wCard{flex:1;background:rgba(15,23,34,0.85);border:1px solid rgba(148,163,184,0.35);padding:8px;border-radius:4px;font-size:11px;color:#94a3b8}
+.wCard.sel{border-color:#38bdf8;background:rgba(56,189,248,0.18);color:#f8fafc}
+.wCard b{display:block;font-size:12px;color:#fff}
+#actionBtn{background:#dc2626;color:#fff;border:none;padding:11px 38px;font-size:13px;font-weight:700;letter-spacing:3px;border-radius:3px}
+#statusBanner{position:fixed;top:52px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;letter-spacing:2px;color:#fca5a5;text-shadow:0 2px 10px #000;opacity:0;transition:opacity 0.3s;z-index:15;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="hud">
+<div class="box">GÖREV <strong id="mNum">1/3</strong> · MESAFE <strong id="distTag">340m</strong> · HEDEF: <strong id="tLeft">1</strong></div>
+<div class="box">RÜZGAR <span class="windVal" id="windTag">→ 1.4 MIL</span> · MERMİ: <strong id="ammoTag">5</strong></div>
+</div>
+<div id="statusBanner">HEDEF İNDİRİLDİ</div>
+<div id="controls">
+<div style="display:flex;gap:12px;align-items:flex-end">
+<button class="btnCtrl" id="breathBtn">NEFES<br>TUT</button>
+<button class="btnCtrl" id="zoomBtn">8x</button>
+</div>
+<button class="btnCtrl" id="fireBtn">ATEŞ</button>
+</div>
+<div id="overlay">
+<div class="tag">BÖLÜM 01 · NEO-NOIR OPERASYON</div>
+<h1>DARK CALIBER</h1>
+<div id="storyCard">"Yağmur tüm izleri siler ama barut kokusunu asla. Limandaki teslimat başlamadan önce kırmızı çantalı kuryeyi tek atışla indir."</div>
+<div id="weaponRow">
+<div class="wCard sel" data-w="0"><b>M24 SWS</b>7.62 NATO · Dengeli</div>
+<div class="wCard" data-w="1"><b>DRAGUNOV SVD</b>7.62x54R · Hızlı</div>
+<div class="wCard" data-w="2"><b>BARRETT M82</b>.50 BMG · Ağır Kalibre</div>
+</div>
+<button id="actionBtn">OPERASYONA BAŞLA</button>
+</div>
+<canvas id="game"></canvas>
+<script>
+const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
+let W=canvas.width=window.innerWidth,H=canvas.height=window.innerHeight;
+window.addEventListener("resize",()=>{W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight});
+const AudioCtx=window.AudioContext||window.webkitAudioContext;let actx=null;
+function initAudio(){if(!actx)actx=new AudioCtx();if(actx.state==="suspended")actx.resume()}
+function playSniperShot(cal){try{initAudio();const now=actx.currentTime,bs=actx.sampleRate*0.65,buf=actx.createBuffer(1,bs,actx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<bs;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(actx.sampleRate*(cal===2?0.22:0.14)));const n=actx.createBufferSource();n.buffer=buf;const f=actx.createBiquadFilter();f.type="lowpass";f.frequency.setValueAtTime(cal===2?950:1400,now);f.frequency.exponentialRampToValueAtTime(140,now+0.55);const g=actx.createGain();g.gain.setValueAtTime(0.65,now);g.gain.exponentialRampToValueAtTime(0.001,now+0.62);n.connect(f);f.connect(g);g.connect(actx.destination);n.start(now);const s=actx.createOscillator(),sg=actx.createGain();s.type="sawtooth";s.frequency.setValueAtTime(cal===2?95:130,now);s.frequency.exponentialRampToValueAtTime(24,now+0.35);sg.gain.setValueAtTime(0.55,now);sg.gain.exponentialRampToValueAtTime(0.001,now+0.36);s.connect(sg);sg.connect(actx.destination);s.start(now);s.stop(now+0.37)}catch(e){}}
+function playHeartbeat(){try{initAudio();const now=actx.currentTime;[0,0.16].forEach((d,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.setValueAtTime(i===0?62:52,now+d);o.frequency.exponentialRampToValueAtTime(28,now+d+0.12);g.gain.setValueAtTime(0.24,now+d);g.gain.exponentialRampToValueAtTime(0.001,now+d+0.13);o.connect(g);g.connect(actx.destination);o.start(now+d);o.stop(now+d+0.14)})}catch(e){}}
+function playHitConfirm(h){try{initAudio();const now=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.setValueAtTime(h?1480:680,now);o.frequency.exponentialRampToValueAtTime(h?420:220,now+0.18);g.gain.setValueAtTime(0.28,now);g.gain.exponentialRampToValueAtTime(0.001,now+0.19);o.connect(g);g.connect(actx.destination);o.start(now);o.stop(now+0.2)}catch(e){}}
+const weapons=[{name:"M24 SWS",drop:0.011,windFactor:0.012,recoil:24,boltTime:50,ammo:5},{name:"DRAGUNOV SVD",drop:0.013,windFactor:0.014,recoil:32,boltTime:25,ammo:8},{name:"BARRETT M82A1",drop:0.006,windFactor:0.007,recoil:42,boltTime:62,ammo:4}];
 let selWeapon=0;
 document.querySelectorAll(".wCard").forEach(c=>{c.addEventListener("click",()=>{document.querySelectorAll(".wCard").forEach(x=>x.classList.remove("sel"));c.classList.add("sel");selWeapon=Number(c.dataset.w)})});
 const missions=[
-{tag:"BÖLÜM 01 · LİMAN İHANETİ",title:"SOĞUK TESLİMAT",dist:340,wind:1.4,brief:"\"Yağmur tüm izleri siler ama barut kokusunu asla. Limandaki teslimat başlamadan önce kırmızı çantalı kuryeyi tek atışla indir. Islanmadan çık.\"",targets:[{x:180,y:210,vx:0.35,minX:80,maxX:320,alive:true,alert:false,hasCase:true}]},
-{tag:"BÖLÜM 02 · ÇATI KATI KUŞATMASI",title:"SESSİZ İNFAZ",dist:520,wind:-2.1,brief:"\"Karşı binanın çatısında muhbirimizi diz çöktürmüşler. İki infazcı tetiğe basmadan ikisini de sustur. Rüzgar soldan sert esiyor, Mil-Dot çizgilerini kullan.\"",targets:[{x:-160,y:170,vx:0.0,minX:-160,maxX:-160,alive:true,alert:false,hasCase:false},{x:140,y:175,vx:0.45,minX:60,maxX:240,alive:true,alert:false,hasCase:false}]},
-{tag:"BÖLÜM 03 · KÖPRÜ PUSUSU",title:"SON KALİBRE",dist:680,wind:2.6,brief:"\"Sendika lideri zırhlı konvoy eşliğinde şehirden kaçıyor. Köprü üzerindeki üç korumayı indirip kaçış yolunu kapat. Bu gece her şey bitiyor.\"",targets:[{x:-240,y:195,vx:0.65,minX:-300,maxX:-60,alive:true,alert:false,hasCase:false},{x:40,y:195,vx:0.75,minX:-40,maxX:220,alive:true,alert:false,hasCase:true},{x:280,y:195,vx:0.55,minX:120,maxX:340,alive:true,alert:false,hasCase:false}]}
+{tag:"BÖLÜM 01 · LİMAN İHANETİ",title:"SOĞUK TESLİMAT",dist:340,wind:1.4,brief:"\"Yağmur tüm izleri siler ama barut kokusunu asla. Limandaki teslimat başlamadan önce kırmızı çantalı kuryeyi tek atışla indir.\"",targets:[{x:160,y:120,vx:0.35,minX:60,maxX:280,alive:true,alert:false,hasCase:true}]},
+{tag:"BÖLÜM 02 · ÇATI KATI KUŞATMASI",title:"SESSİZ İNFAZ",dist:520,wind:-2.1,brief:"\"Karşı binanın çatısında muhbirimizi diz çöktürmüşler. İki infazcı tetiğe basmadan ikisini de sustur. Rüzgar soldan sert esiyor.\"",targets:[{x:-160,y:105,vx:0.0,minX:-160,maxX:-160,alive:true,alert:false,hasCase:false},{x:140,y:110,vx:0.45,minX:60,maxX:240,alive:true,alert:false,hasCase:false}]},
+{tag:"BÖLÜM 03 · KÖPRÜ PUSUSU",title:"SON KALİBRE",dist:680,wind:2.6,brief:"\"Sendika lideri zırhlı konvoy eşliğinde şehirden kaçıyor. Köprü üzerindeki üç korumayı indirip kaçış yolunu kapat.\"",targets:[{x:-240,y:115,vx:0.65,minX:-300,maxX:-60,alive:true,alert:false,hasCase:false},{x:40,y:115,vx:0.75,minX:-40,maxX:220,alive:true,alert:false,hasCase:true},{x:280,y:115,vx:0.55,minX:120,maxX:340,alive:true,alert:false,hasCase:false}]}
 ];
-let curMission=0,gameState="menu",aimX=0,aimY=0,swayT=0,recoilY=0,boltTimer=0,ammo=5,zoom=1.0,holdingBreath=false,breathStamina=100,hbTimer=0,lightningAlpha=0,muzzleFlash=0,bulletCam=null,bloodParticles=[],rainDrops=[];
-for(let i=0;i<160;i++)rainDrops.push({x:Math.random()*1600-800,y:Math.random()*1000-500,l:14+Math.random()*18,s:11+Math.random()*7});
+let curMission=0,gameState="menu",aimX=0,aimY=80,swayT=0,recoilY=0,boltTimer=0,ammo=5,zoom=1.0,holdingBreath=false,breathStamina=100,hbTimer=0,lightningAlpha=0,muzzleFlash=0,bulletCam=null,bloodParticles=[],rainDrops=[];
+for(let i=0;i<160;i++)rainDrops.push({x:Math.random()*1600-800,y:Math.random()*900-450,l:14+Math.random()*18,s:11+Math.random()*7});
 const mNumEl=document.getElementById("mNum"),distTag=document.getElementById("distTag"),tLeftEl=document.getElementById("tLeft"),windTag=document.getElementById("windTag"),ammoTag=document.getElementById("ammoTag"),overlay=document.getElementById("overlay"),actionBtn=document.getElementById("actionBtn"),breathBtn=document.getElementById("breathBtn"),zoomBtn=document.getElementById("zoomBtn"),fireBtn=document.getElementById("fireBtn"),banner=document.getElementById("statusBanner");
 function showBanner(txt,col="#fca5a5"){banner.textContent=txt;banner.style.color=col;banner.style.opacity="1";setTimeout(()=>{banner.style.opacity="0"},2000)}
-function loadMission(idx){curMission=idx;const m=missions[idx],w=weapons[selWeapon];m.targets.forEach((t,i)=>{t.alive=true;t.alert=false;t.x=t.minX+(i*90);t.vx=Math.abs(t.vx)});ammo=w.ammo;aimX=0;aimY=120;recoilY=0;boltTimer=0;zoom=1.0;zoomBtn.textContent="8x";holdingBreath=false;breathStamina=100;bulletCam=null;bloodParticles=[];mNumEl.textContent=(idx+1)+"/3";distTag.textContent=m.dist+"m";windTag.textContent=(m.wind>=0?"→ +":"← ")+m.wind.toFixed(1)+" MIL";updateHud()}
+function loadMission(idx){curMission=idx;const m=missions[idx],w=weapons[selWeapon];m.targets.forEach((t,i)=>{t.alive=true;t.alert=false;t.x=t.minX+(i*90);t.vx=Math.abs(t.vx)});ammo=w.ammo;aimX=0;aimY=75;recoilY=0;boltTimer=0;zoom=1.0;zoomBtn.textContent="8x";holdingBreath=false;breathStamina=100;bulletCam=null;bloodParticles=[];mNumEl.textContent=(idx+1)+"/3";distTag.textContent=m.dist+"m";windTag.textContent=(m.wind>=0?"→ +":"← ")+m.wind.toFixed(1)+" MIL";updateHud()}
 function updateHud(){const m=missions[curMission];tLeftEl.textContent=m.targets.filter(t=>t.alive).length;ammoTag.textContent=ammo}
 function openBriefing(idx,ct,ctxt,bt){const m=missions[idx];overlay.querySelector(".tag").textContent=m.tag;overlay.querySelector("h1").textContent=ct||m.title;overlay.querySelector("#storyCard").textContent=ctxt||m.brief;actionBtn.textContent=bt||"OPERASYONA BAŞLA";overlay.style.display="flex";gameState="menu"}
 actionBtn.addEventListener("click",()=>{initAudio();if(actionBtn.textContent.includes("SONRAKİ"))loadMission((curMission+1)%missions.length);else loadMission(curMission);overlay.style.display="none";gameState="playing"});
 let dragging=false,lastPX=0,lastPY=0;
 canvas.addEventListener("pointerdown",e=>{if(gameState==="playing"){dragging=true;lastPX=e.clientX;lastPY=e.clientY}});
-window.addEventListener("pointermove",e=>{if(!dragging||gameState!=="playing")return;const sens=zoom>1?0.42:0.85;aimX=Math.max(-420,Math.min(420,aimX-(e.clientX-lastPX)*sens));aimY=Math.max(-220,Math.min(280,aimY-(e.clientY-lastPY)*sens));lastPX=e.clientX;lastPY=e.clientY});
+window.addEventListener("pointermove",e=>{if(!dragging||gameState!=="playing")return;const sens=zoom>1?0.42:0.85;aimX=Math.max(-440,Math.min(440,aimX-(e.clientX-lastPX)*sens));aimY=Math.max(-180,Math.min(200,aimY-(e.clientY-lastPY)*sens));lastPX=e.clientX;lastPY=e.clientY});
 window.addEventListener("pointerup",()=>{dragging=false});
 breathBtn.addEventListener("pointerdown",e=>{e.stopPropagation();if(breathStamina>15){holdingBreath=true;breathBtn.classList.add("active")}});
 window.addEventListener("pointerup",()=>{holdingBreath=false;breathBtn.classList.remove("active")});
@@ -55,42 +91,42 @@ fireBtn.addEventListener("click",()=>{
   if(ammo<=0){showBanner("MERMİ TÜKENDİ!");return}
   const m=missions[curMission],w=weapons[selWeapon];
   ammo--;boltTimer=w.boltTime;muzzleFlash=6;recoilY=w.recoil;playSniperShot(selWeapon);updateHud();
-  const curAimX=aimX+Math.sin(swayT)*(holdingBreath?1.5:11),curAimY=aimY+Math.cos(swayT*0.8)*(holdingBreath?1.5:11)-recoilY*0.3;
+  const curAimX=aimX+Math.sin(swayT)*(holdingBreath?1.5:10),curAimY=aimY+Math.cos(swayT*0.8)*(holdingBreath?1.5:10)-recoilY*0.3;
   const impactX=curAimX+(m.wind*m.dist*w.windFactor),impactY=curAimY+(m.dist*m.dist*w.drop*0.0012);
   let hitTarget=null,isHead=false;
-  for(const t of m.targets){if(!t.alive)continue;const dx=Math.abs(impactX-t.x);if(dx<11&&Math.abs(impactY-(t.y-26))<11){hitTarget=t;isHead=true;break}if(dx<16&&Math.abs(impactY-(t.y-6))<24){hitTarget=t;isHead=false;break}}
+  for(const t of m.targets){if(!t.alive)continue;const dx=Math.abs(impactX-t.x);if(dx<12&&Math.abs(impactY-(t.y-26))<12){hitTarget=t;isHead=true;break}if(dx<17&&Math.abs(impactY-(t.y-6))<25){hitTarget=t;isHead=false;break}}
   if(hitTarget){bulletCam={progress:0,sx:curAimX,sy:curAimY,tx:hitTarget.x,ty:isHead?hitTarget.y-26:hitTarget.y-6,target:hitTarget,head:isHead}}
-  else{m.targets.forEach(t=>{if(t.alive){t.alert=true;t.vx=(t.vx>=0?1:-1)*1.65}});showBanner("ISKA! HEDEFLER PANİKLEDİ","#f87171");if(ammo===0)setTimeout(()=>openBriefing(curMission,"GÖREV BAŞARISIZ","Mühimmatın tükendi ve hedefler karanlığa karıştı. Rüzgar ve mesafe payını yeniden hesapla.","TEKRAR DENE"),1200)}
+  else{m.targets.forEach(t=>{if(t.alive){t.alert=true;t.vx=(t.vx>=0?1:-1)*1.65}});showBanner("ISKA! HEDEFLER PANİKLEDİ","#f87171");if(ammo===0)setTimeout(()=>openBriefing(curMission,"GÖREV BAŞARISIZ","Mühimmatın tükendi ve hedefler karanlığa karıştı.","TEKRAR DENE"),1200)}
 });
 function spawnBlood(x,y,cnt){for(let i=0;i<cnt;i++)bloodParticles.push({x,y,vx:(Math.random()-0.5)*5,vy:-Math.random()*4-1,life:38})}
 function drawNoirScene(camOffX,camOffY,sc){
   ctx.save();ctx.translate(W/2-camOffX*sc,H/2-camOffY*sc);ctx.scale(sc,sc);
-  const sky=ctx.createLinearGradient(0,-350,0,320);sky.addColorStop(0,"#05080f");sky.addColorStop(0.55,"#0f1926");sky.addColorStop(1,"#1e293b");ctx.fillStyle=sky;ctx.fillRect(-900,-450,1800,900);
-  if(lightningAlpha>0.01){ctx.fillStyle="rgba(224,242,254,"+lightningAlpha+")";ctx.fillRect(-900,-450,1800,900)}
-  const moon=ctx.createRadialGradient(220,-160,10,220,-160,190);moon.addColorStop(0,"rgba(241,245,249,0.85)");moon.addColorStop(0.25,"rgba(148,163,184,0.22)");moon.addColorStop(1,"rgba(15,23,42,0)");ctx.fillStyle=moon;ctx.beginPath();ctx.arc(220,-160,190,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#070b12";for(let bx=-750;bx<750;bx+=110){const bh=120+Math.abs(Math.sin(bx*0.13))*180;ctx.fillRect(bx,120-bh,92,bh+120);ctx.fillStyle="rgba(250,204,21,0.12)";for(let wy=135-bh;wy<90;wy+=24){if(Math.sin(bx+wy)>0.3)ctx.fillRect(bx+16,wy,12,14);if(Math.cos(bx-wy)>0.4)ctx.fillRect(bx+54,wy,12,14)}ctx.fillStyle="#070b12"}
-  ctx.fillStyle="#030508";ctx.fillRect(-900,226,1800,240);ctx.strokeStyle="rgba(148,163,184,0.25)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-900,226);ctx.lineTo(900,226);ctx.stroke();
-  [-260,240].forEach(lx=>{const cone=ctx.createLinearGradient(lx,40,lx,226);cone.addColorStop(0,"rgba(253,224,71,0.22)");cone.addColorStop(1,"rgba(253,224,71,0)");ctx.fillStyle=cone;ctx.beginPath();ctx.moveTo(lx-8,40);ctx.lineTo(lx+8,40);ctx.lineTo(lx+85,226);ctx.lineTo(lx-85,226);ctx.fill();ctx.fillStyle="#020408";ctx.fillRect(lx-3,35,6,191)});
+  const sky=ctx.createLinearGradient(0,-280,0,240);sky.addColorStop(0,"#05080f");sky.addColorStop(0.55,"#0f1926");sky.addColorStop(1,"#1e293b");ctx.fillStyle=sky;ctx.fillRect(-900,-350,1800,700);
+  if(lightningAlpha>0.01){ctx.fillStyle="rgba(224,242,254,"+lightningAlpha+")";ctx.fillRect(-900,-350,1800,700)}
+  const moon=ctx.createRadialGradient(240,-120,10,240,-120,160);moon.addColorStop(0,"rgba(241,245,249,0.85)");moon.addColorStop(0.25,"rgba(148,163,184,0.22)");moon.addColorStop(1,"rgba(15,23,42,0)");ctx.fillStyle=moon;ctx.beginPath();ctx.arc(240,-120,160,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#070b12";for(let bx=-750;bx<750;bx+=110){const bh=100+Math.abs(Math.sin(bx*0.13))*140;ctx.fillRect(bx,60-bh,92,bh+100);ctx.fillStyle="rgba(250,204,21,0.12)";for(let wy=75-bh;wy<40;wy+=22){if(Math.sin(bx+wy)>0.3)ctx.fillRect(bx+16,wy,12,12);if(Math.cos(bx-wy)>0.4)ctx.fillRect(bx+54,wy,12,12)}ctx.fillStyle="#070b12"}
+  ctx.fillStyle="#030508";ctx.fillRect(-900,136,1800,220);ctx.strokeStyle="rgba(148,163,184,0.28)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-900,136);ctx.lineTo(900,136);ctx.stroke();
+  [-260,240].forEach(lx=>{const cone=ctx.createLinearGradient(lx,-20,lx,136);cone.addColorStop(0,"rgba(253,224,71,0.22)");cone.addColorStop(1,"rgba(253,224,71,0)");ctx.fillStyle=cone;ctx.beginPath();ctx.moveTo(lx-8,-20);ctx.lineTo(lx+8,-20);ctx.lineTo(lx+85,136);ctx.lineTo(lx-85,136);ctx.fill();ctx.fillStyle="#020408";ctx.fillRect(lx-3,-25,6,161)});
   missions[curMission].targets.forEach(t=>{if(!t.alive)return;ctx.save();ctx.translate(t.x,t.y);ctx.fillStyle="rgba(0,0,0,0.55)";ctx.beginPath();ctx.ellipse(0,16,18,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#090d14";ctx.beginPath();ctx.moveTo(-11,16);ctx.lineTo(-9,-18);ctx.lineTo(9,-18);ctx.lineTo(11,16);ctx.fill();ctx.beginPath();ctx.arc(0,-26,7.5,0,Math.PI*2);ctx.fill();if(t.hasCase){ctx.fillStyle="#dc2626";ctx.fillRect(10,-4,11,9)}if(t.alert){ctx.fillStyle="#ef4444";ctx.font="bold 14px sans-serif";ctx.fillText("!",-3,-38)}ctx.restore()});
   ctx.fillStyle="#991b1b";bloodParticles.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,2.8,0,Math.PI*2);ctx.fill()});
   if(bulletCam){const bx=bulletCam.sx+(bulletCam.tx-bulletCam.sx)*bulletCam.progress,by=bulletCam.sy+(bulletCam.ty-bulletCam.sy)*bulletCam.progress;ctx.strokeStyle="rgba(255,255,255,0.65)";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(bulletCam.sx,bulletCam.sy);ctx.lineTo(bx,by);ctx.stroke();ctx.fillStyle="#fbbf24";ctx.beginPath();ctx.arc(bx,by,3.5,0,Math.PI*2);ctx.fill()}
   ctx.strokeStyle="rgba(186,230,253,0.22)";ctx.lineWidth=1.1;ctx.beginPath();rainDrops.forEach(r=>{ctx.moveTo(r.x,r.y);ctx.lineTo(r.x-4,r.y+r.l)});ctx.stroke();ctx.restore()
 }
 function drawScopeOverlay(){
-  const cx=W/2,cy=H/2,rad=Math.min(W,H)*0.43;ctx.save();
+  const cx=W/2,cy=H/2,rad=Math.min(W,H)*0.44;ctx.save();
   ctx.fillStyle="rgba(2,4,8,0.94)";ctx.beginPath();ctx.rect(0,0,W,H);ctx.arc(cx,cy,rad,0,Math.PI*2,true);ctx.fill();
   ctx.strokeStyle="#0f172a";ctx.lineWidth=6;ctx.beginPath();ctx.arc(cx,cy,rad,0,Math.PI*2);ctx.stroke();
   ctx.strokeStyle="rgba(15,23,42,0.85)";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(cx-rad,cy);ctx.lineTo(cx+rad,cy);ctx.moveTo(cx,cy-rad);ctx.lineTo(cx,cy+rad);ctx.stroke();
   ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx-rad,cy);ctx.lineTo(cx-rad*0.45,cy);ctx.moveTo(cx+rad*0.45,cy);ctx.lineTo(cx+rad,cy);ctx.moveTo(cx,cy+rad*0.45);ctx.lineTo(cx,cy+rad);ctx.stroke();
-  ctx.fillStyle="#ef4444";for(let i=-4;i<=4;i++){if(i===0)continue;ctx.beginPath();ctx.arc(cx+i*24,cy,2.2,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(cx,cy+i*24,2.2,0,Math.PI*2);ctx.fill()}
+  ctx.fillStyle="#ef4444";for(let i=-4;i<=4;i++){if(i===0)continue;ctx.beginPath();ctx.arc(cx+i*22,cy,2.2,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(cx,cy+i*22,2.2,0,Math.PI*2);ctx.fill()}
   ctx.beginPath();ctx.arc(cx,cy,2.5,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="rgba(15,23,42,0.7)";ctx.fillRect(cx-50,cy+rad-26,100,5);ctx.fillStyle=holdingBreath?"#38bdf8":"#94a3b8";ctx.fillRect(cx-50,cy+rad-26,breathStamina,5);
+  ctx.fillStyle="rgba(15,23,42,0.7)";ctx.fillRect(cx-50,cy+rad-22,100,5);ctx.fillStyle=holdingBreath?"#38bdf8":"#94a3b8";ctx.fillRect(cx-50,cy+rad-22,breathStamina,5);
   if(muzzleFlash>0){ctx.fillStyle="rgba(254,240,138,"+(muzzleFlash*0.09)+")";ctx.beginPath();ctx.arc(cx,cy,rad,0,Math.PI*2);ctx.fill()}ctx.restore()
 }
 function loop(){
   requestAnimationFrame(loop);if(Math.random()<0.004)lightningAlpha=0.35;if(lightningAlpha>0)lightningAlpha*=0.86;if(muzzleFlash>0)muzzleFlash--;if(boltTimer>0)boltTimer--;if(recoilY>0)recoilY*=0.82;
   const ts=bulletCam?0.18:(holdingBreath?0.45:1.0);
-  rainDrops.forEach(r=>{r.y+=r.s*ts;r.x-=2.5*ts;if(r.y>480){r.y=-480;r.x=Math.random()*1600-800}});
+  rainDrops.forEach(r=>{r.y+=r.s*ts;r.x-=2.5*ts;if(r.y>350){r.y=-350;r.x=Math.random()*1600-800}});
   for(let i=bloodParticles.length-1;i>=0;i--){const p=bloodParticles[i];p.x+=p.vx*ts;p.y+=p.vy*ts;p.vy+=0.18*ts;p.life--;if(p.life<=0)bloodParticles.splice(i,1)}
   if(gameState==="playing"){
     swayT+=holdingBreath?0.025:0.065;
@@ -101,8 +137,8 @@ function loop(){
       if(bulletCam.progress>=1){bulletCam.target.alive=false;playHitConfirm(bulletCam.head);spawnBlood(bulletCam.tx,bulletCam.ty,bulletCam.head?26:14);showBanner(bulletCam.head?"TAM İSABET · KAFA VURUŞU":"HEDEF İNDİRİLDİ",bulletCam.head?"#ef4444":"#38bdf8");bulletCam=null;updateHud();if(m.targets.filter(t=>t.alive).length===0)setTimeout(()=>{if(curMission<missions.length-1)openBriefing(curMission+1,"GÖREV TAMAMLANDI","Hedef temizlendi. Yeni istihbarat dosyası açıldı, sıradaki noktaya intikal et.","SONRAKİ GÖREV");else openBriefing(0,"OPERASYON BİTTİ","Tüm sendika hedefleri gecenin karanlığında susturuldu.","YENİDEN OYNA")},1100)}
       return;
     }
-    drawNoirScene(aimX+Math.sin(swayT)*(holdingBreath?1.5:11),aimY+Math.cos(swayT*0.8)*(holdingBreath?1.5:11)-recoilY,zoom);drawScopeOverlay();
-  }else drawNoirScene(0,80,1.0);
+    drawNoirScene(aimX+Math.sin(swayT)*(holdingBreath?1.5:10),aimY+Math.cos(swayT*0.8)*(holdingBreath?1.5:10)-recoilY,zoom);drawScopeOverlay();
+  }else drawNoirScene(0,50,1.0);
 }
 loop();
 </script>
