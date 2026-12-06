@@ -1,210 +1,71 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Neon Dodge</title>
-  <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-    body { margin: 0; background: #090a0f; color: #fff; font-family: 'Segoe UI', sans-serif; overflow: hidden; }
-    canvas { display: block; touch-action: none; }
-    #hud {
-      position: absolute; top: 15px; left: 0; width: 100%;
-      display: flex; justify-content: space-between; padding: 0 20px;
-      font-size: 18px; font-weight: bold; pointer-events: none;
-    }
-    .badge { background: rgba(255,255,255,0.1); padding: 6px 14px; border-radius: 20px; backdrop-filter: blur(4px); }
-    #menu {
-      position: absolute; inset: 0; background: rgba(9, 10, 15, 0.85);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 20px;
-    }
-    h1 { font-size: 38px; margin: 0 0 10px; color: #38bdf8; text-shadow: 0 0 15px #38bdf8; }
-    p { color: #94a3b8; margin-bottom: 25px; font-size: 15px; }
-    button {
-      background: linear-gradient(135deg, #38bdf8, #818cf8); border: none;
-      color: #090a0f; font-size: 20px; font-weight: bold; padding: 14px 40px;
-      border-radius: 30px; box-shadow: 0 0 20px rgba(56, 189, 248, 0.5); cursor: pointer;
-    }
-    button:active { transform: scale(0.95); }
-  </style>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>Crystal Smash 3D</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a1118;font-family:sans-serif;color:#fff;touch-action:none}
+canvas{display:block;width:100vw;height:100vh}
+#hud{position:fixed;top:18px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:10;pointer-events:none}
+.stat{background:rgba(12,22,34,.8);border:1px solid rgba(125,211,252,.45);padding:8px 16px;border-radius:999px;font-weight:700;font-size:15px}
+#ballsBox{font-size:20px;color:#38bdf8;border-color:#38bdf8}
+#comboTag{position:fixed;top:66px;left:50%;transform:translateX(-50%);color:#7dd3fc;font-size:13px;letter-spacing:1.5px;font-weight:700;pointer-events:none;z-index:10}
+#overlay{position:fixed;inset:0;background:radial-gradient(circle,rgba(15,29,46,.92),rgba(6,11,18,.97));display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px;z-index:20}
+h1{font-size:34px;letter-spacing:2px;color:#e0f2fe;text-shadow:0 0 22px #38bdf8;margin-bottom:12px}
+p{color:#94a3b8;margin-bottom:26px;font-size:15px;line-height:1.6;max-width:320px}
+button{background:linear-gradient(135deg,#38bdf8,#0284c7);color:#fff;border:none;padding:15px 42px;font-size:18px;font-weight:700;border-radius:999px;box-shadow:0 0 25px rgba(56,189,248,.55)}
+</style>
 </head>
 <body>
-
-  <div id="hud">
-    <div class="badge" id="skorYazi">Skor: 0</div>
-    <div class="badge" id="rekorYazi">Rekor: 0</div>
-    <div class="badge" id="canYazi">❤️❤️❤️</div>
-  </div>
-
-  <div id="menu">
-    <h1 id="baslik">NEON KAÇIŞ</h1>
-    <p id="altYazi">Parmağını sağa sola kaydır. Yeşil enerjileri topla, kırmızı meteorlardan kaç!</p>
-    <button onclick="oyunuBaslat()">OYNA</button>
-  </div>
-
-  <canvas id="oyun"></canvas>
-
-  <script>
-    const canvas = document.getElementById("oyun");
-    const ctx = canvas.getContext("2d");
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-
-    let aktif = false, skor = 0, can = 3, hizCarpani = 1;
-    let rekor = localStorage.getItem("neonRekor") || 0;
-    document.getElementById("rekorYazi").innerText = "Rekor: " + rekor;
-
-    const oyuncu = { x: canvas.width / 2, y: canvas.height - 90, r: 18 };
-    let nesneler = [];
-    let parcaciklar = [];
-    let yildizlar = Array.from({ length: 40 }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      s: Math.random() * 2 + 1
-    }));
-
-    // Dokunmatik kontrol
-    canvas.addEventListener("touchmove", (e) => {
-      if (!aktif) return;
-      oyuncu.x = Math.max(oyuncu.r, Math.min(canvas.width - oyuncu.r, e.touches[0].clientX));
-    });
-    canvas.addEventListener("touchstart", (e) => {
-      if (!aktif) return;
-      oyuncu.x = Math.max(oyuncu.r, Math.min(canvas.width - oyuncu.r, e.touches[0].clientX));
-    });
-
-    function patlamaYap(x, y, renk) {
-      for (let i = 0; i < 14; i++) {
-        parcaciklar.push({
-          x, y,
-          vx: (Math.random() - 0.5) * 8,
-          vy: (Math.random() - 0.5) * 8,
-          life: 1,
-          renk
-        });
-      }
-    }
-
-    function oyunuBaslat() {
-      skor = 0; can = 3; hizCarpani = 1; nesneler = []; parcaciklar = [];
-      oyuncu.x = canvas.width / 2;
-      aktif = true;
-      document.getElementById("menu").style.display = "none";
-      hudGuncelle();
-    }
-
-    function hudGuncelle() {
-      document.getElementById("skorYazi").innerText = "Skor: " + skor;
-      document.getElementById("canYazi").innerText = "❤️".repeat(Math.max(0, can));
-    }
-
-    function oyunBitti() {
-      aktif = false;
-      if (skor > rekor) {
-        rekor = skor;
-        localStorage.setItem("neonRekor", rekor);
-        document.getElementById("rekorYazi").innerText = "Rekor: " + rekor;
-      }
-      document.getElementById("baslik").innerText = "OYUN BİTTİ";
-      document.getElementById("altYazi").innerText = "Toplam Skorun: " + skor + " | En Yüksek Rekor: " + rekor;
-      document.querySelector("button").innerText = "TEKRAR OYNA";
-      document.getElementById("menu").style.display = "flex";
-    }
-
-    let sayac = 0;
-    function dongu() {
-      ctx.fillStyle = "#090a0f";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      // Arka plan yıldızları
-      ctx.fillStyle = "rgba(255,255,255,0.3)";
-      yildizlar.forEach(y => {
-        y.y += y.s * (aktif ? hizCarpani : 0.4);
-        if (y.y > canvas.height) { y.y = 0; y.x = Math.random() * canvas.width; }
-        ctx.fillRect(y.x, y.y, y.s, y.s);
-      });
-
-      if (aktif) {
-        sayac++;
-        hizCarpani = 1 + skor * 0.015;
-
-        // Yeni nesne üretimi
-        if (sayac % Math.max(18, Math.floor(35 - skor * 0.3)) === 0) {
-          const tur = Math.random() < 0.72 ? "dusman" : "puan";
-          nesneler.push({
-            x: Math.random() * (canvas.width - 40) + 20,
-            y: -20,
-            r: tur === "dusman" ? 16 : 12,
-            hiz: (Math.random() * 2 + 4) * hizCarpani,
-            tur
-          });
-        }
-
-        // Oyuncu çizimi (Neon Gemi)
-        ctx.save();
-        ctx.shadowBlur = 18;
-        ctx.shadowColor = "#38bdf8";
-        ctx.fillStyle = "#38bdf8";
-        ctx.beginPath();
-        ctx.moveTo(oyuncu.x, oyuncu.y - 22);
-        ctx.lineTo(oyuncu.x - 18, oyuncu.y + 16);
-        ctx.lineTo(oyuncu.x + 18, oyuncu.y + 16);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-
-        // Nesneleri güncelle ve çiz
-        for (let i = nesneler.length - 1; i >= 0; i--) {
-          let n = nesneler[i];
-          n.y += n.hiz;
-
-          ctx.save();
-          ctx.shadowBlur = 15;
-          ctx.shadowColor = n.tur === "dusman" ? "#f43f5e" : "#4ade80";
-          ctx.fillStyle = n.tur === "dusman" ? "#f43f5e" : "#4ade80";
-          ctx.beginPath();
-          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-
-          // Çarpışma kontrolü
-          const mesafe = Math.hypot(oyuncu.x - n.x, oyuncu.y - n.y);
-          if (mesafe < oyuncu.r + n.r) {
-            if (n.tur === "puan") {
-              skor += 10;
-              patlamaYap(n.x, n.y, "#4ade80");
-            } else {
-              can--;
-              patlamaYap(n.x, n.y, "#f43f5e");
-              if (can <= 0) oyunBitti();
-            }
-            hudGuncelle();
-            nesneler.splice(i, 1);
-            continue;
-          }
-
-          if (n.y > canvas.height + 30) {
-            if (n.tur === "dusman") { skor += 1; hudGuncelle(); }
-            nesneler.splice(i, 1);
-          }
-        }
-      }
-
-      // Parçacık efektleri
-      for (let i = parcaciklar.length - 1; i >= 0; i--) {
-        let p = parcaciklar[i];
-        p.x += p.vx; p.y += p.vy; p.life -= 0.04;
-        ctx.globalAlpha = Math.max(0, p.life);
-        ctx.fillStyle = p.renk;
-        ctx.fillRect(p.x, p.y, 4, 4);
-        ctx.globalAlpha = 1;
-        if (p.life <= 0) parcaciklar.splice(i, 1);
-      }
-
-      requestAnimationFrame(dongu);
-    }
-    dongu();
-  </script>
+<div id="hud">
+<div class="stat">Mesafe: <span id="dist">0</span>m</div>
+<div class="stat" id="ballsBox">⚪ <span id="balls">25</span></div>
+<div class="stat">Rekor: <span id="best">0</span>m</div>
+</div>
+<div id="comboTag">KRİSTALLERİ VUR (+3 BİLYE)</div>
+<div id="overlay">
+<h1>CRYSTAL SMASH</h1>
+<p>Ekrana dokunarak metal bilye fırlat. Mavi kristalleri kırıp bilye topla, cam duvarları çarpmadan parçala!</p>
+<button id="startBtn">BAŞLA</button>
+</div>
+<script src="three.min.js"></script>
+<script>
+const AudioCtx=window.AudioContext||window.webkitAudioContext;let audioCtx=null;
+function initAudio(){if(!audioCtx)audioCtx=new AudioCtx();if(audioCtx.state==="suspended")audioCtx.resume()}
+function playSound(freqs,type,dur,vol){try{initAudio();freqs.forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain(),d=i*0.015;o.type=type;o.frequency.setValueAtTime(f,audioCtx.currentTime+d);o.frequency.exponentialRampToValueAtTime(f*0.45,audioCtx.currentTime+d+dur);g.gain.setValueAtTime(vol,audioCtx.currentTime+d);g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+d+dur);o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+d);o.stop(audioCtx.currentTime+d+dur)})}catch(e){}}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0c1622);scene.fog=new THREE.Fog(0x0c1622,18,78);
+const camera=new THREE.PerspectiveCamera(62,window.innerWidth/window.innerHeight,0.1,100);camera.position.set(0,2.2,5);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setSize(window.innerWidth,window.innerHeight);renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));document.body.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xdbeafe,0.95));
+const topLight=new THREE.DirectionalLight(0x7dd3fc,1.3);topLight.position.set(4,14,10);scene.add(topLight);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(14,140),new THREE.MeshPhongMaterial({color:0x111d2c,shininess:40}));floor.rotation.x=-Math.PI/2;floor.position.set(0,0,-50);scene.add(floor);
+const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(14,140),new THREE.MeshPhongMaterial({color:0x0b141f}));ceiling.rotation.x=Math.PI/2;ceiling.position.set(0,7.5,-50);scene.add(ceiling);
+const gridFloor=new THREE.GridHelper(120,40,0x38bdf8,0x1e293b);gridFloor.position.set(0,0.01,-40);scene.add(gridFloor);
+const pillars=[],pGeo=new THREE.BoxGeometry(0.7,7.5,0.7),pMat=new THREE.MeshPhongMaterial({color:0x162638});
+for(let z=0;z>-110;z-=10){[-5.5,5.5].forEach(x=>{const p=new THREE.Mesh(pGeo,pMat);p.position.set(x,3.75,z);scene.add(p);pillars.push(p)})}
+const balls=[],targets=[],shards=[];
+let running=false,ballCount=25,distance=0,best=Number(localStorage.getItem("smash_best")||0),streak=0,multiShot=1,speed=0.24,spawnZ=-24,shakeTime=0;
+const distEl=document.getElementById("dist"),ballsEl=document.getElementById("balls"),bestEl=document.getElementById("best"),comboEl=document.getElementById("comboTag"),overlay=document.getElementById("overlay"),startBtn=document.getElementById("startBtn");
+bestEl.textContent=best;
+function updateUI(){distEl.textContent=Math.floor(distance);ballsEl.textContent=ballCount;bestEl.textContent=best;comboEl.textContent=multiShot>1?multiShot+"x ÇOKLU ATIŞ AKTİF!":"KRİSTALLERİ VUR (+3 BİLYE)";comboEl.style.color=multiShot>1?"#38bdf8":"#94a3b8"}
+function shatter(pos,col,cnt){const g=new THREE.TetrahedronGeometry(0.32),m=new THREE.MeshPhongMaterial({color:col,emissive:col,emissiveIntensity:0.25,transparent:true,opacity:0.88});for(let i=0;i<cnt;i++){const s=new THREE.Mesh(g,m);s.position.copy(pos);s.position.x+=(Math.random()-0.5)*1.1;s.position.y+=(Math.random()-0.5)*1.1;s.userData={vx:(Math.random()-0.5)*0.28,vy:Math.random()*0.22+0.05,vz:(Math.random()-0.3)*0.25,rx:(Math.random()-0.5)*0.3,ry:(Math.random()-0.5)*0.3,life:42};scene.add(s);shards.push(s)}}
+function spawnRow(zPos){const r=Math.random();if(r<0.45){const c=Math.random()<0.4?2:1;for(let i=0;i<c;i++){const m=new THREE.Mesh(new THREE.OctahedronGeometry(0.85,0),new THREE.MeshPhongMaterial({color:0x38bdf8,emissive:0x0369a1,transparent:true,opacity:0.9,shininess:120}));m.scale.set(0.85,1.5,0.85);m.position.set((Math.random()-0.5)*6.8,1.4+Math.random()*2.8,zPos-i*4);m.userData={type:"crystal",radius:1.05,color:0x38bdf8,spin:true};scene.add(m);targets.push(m)}}else if(r<0.8){const m=new THREE.Mesh(new THREE.BoxGeometry(3.2,3.8,0.28),new THREE.MeshPhongMaterial({color:0xf43f5e,emissive:0x881337,transparent:true,opacity:0.72,shininess:110}));m.position.set((Math.random()-0.5)*3.4,2.1,zPos);m.userData={type:"barrier",halfW:1.7,halfH:2.0,color:0xf43f5e};scene.add(m);targets.push(m)}else{const b=new THREE.Mesh(new THREE.BoxGeometry(2.6,3.6,0.3),new THREE.MeshPhongMaterial({color:0xfb7185,emissive:0x9f1239,transparent:true,opacity:0.75}));b.position.set(0,2.0,zPos);b.userData={type:"barrier",halfW:1.4,halfH:1.9,color:0xfb7185,movePhase:Math.random()*6};scene.add(b);targets.push(b);const cr=new THREE.Mesh(new THREE.OctahedronGeometry(0.8),new THREE.MeshPhongMaterial({color:0x38bdf8,emissive:0x0284c7,transparent:true,opacity:0.9}));cr.position.set(Math.random()<0.5?-3.2:3.2,2.3,zPos-2);cr.userData={type:"crystal",radius:1.0,color:0x38bdf8,spin:true};scene.add(cr);targets.push(cr)}}
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+function fireBall(cx,cy){if(!running||ballCount<=0)return;ballCount--;updateUI();playSound([240],"triangle",0.11,0.14);pointer.x=(cx/window.innerWidth)*2-1;pointer.y=-(cy/window.innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);const dir=raycaster.ray.direction.clone().normalize();const offs=multiShot===1?[0]:multiShot===2?[-0.04,0.04]:[-0.06,0,0.06];offs.forEach(ox=>{const b=new THREE.Mesh(new THREE.SphereGeometry(0.32,16,16),new THREE.MeshPhongMaterial({color:0xe2e8f0,emissive:0x334155,shininess:120}));b.position.set(camera.position.x+ox*4,camera.position.y-0.35,camera.position.z-0.8);const sd=dir.clone();sd.x+=ox;sd.y+=0.06;sd.normalize();b.userData={vx:sd.x*1.15,vy:sd.y*1.15,vz:sd.z*1.15};scene.add(b);balls.push(b)})}
+window.addEventListener("pointerdown",e=>{if(e.target.tagName!=="BUTTON")fireBall(e.clientX,e.clientY)});
+function startGame(){balls.forEach(b=>scene.remove(b));balls.length=0;targets.forEach(t=>scene.remove(t));targets.length=0;shards.forEach(s=>scene.remove(s));shards.length=0;ballCount=25;distance=0;streak=0;multiShot=1;speed=0.24;spawnZ=-24;for(let i=0;i<6;i++){spawnRow(spawnZ);spawnZ-=14}running=true;overlay.style.display="none";updateUI()}
+startBtn.addEventListener("click",startGame);
+function gameOver(){running=false;if(Math.floor(distance)>best){best=Math.floor(distance);localStorage.setItem("smash_best",best)}updateUI();overlay.querySelector("h1").textContent="BİLYE BİTTİ!";overlay.querySelector("p").textContent="İlerlenen Mesafe: "+Math.floor(distance)+"m | En İyi: "+best+"m";startBtn.textContent="TEKRAR OYNA";overlay.style.display="flex"}
+function animate(){requestAnimationFrame(animate);if(running){distance+=speed*1.5;speed=Math.min(0.48,0.24+distance*0.00018);gridFloor.position.z=(gridFloor.position.z+speed)%3;pillars.forEach(p=>{p.position.z+=speed;if(p.position.z>10)p.position.z-=110});spawnZ+=speed;if(spawnZ>-75){spawnRow(spawnZ-14);spawnZ-=14}
+for(let i=balls.length-1;i>=0;i--){const b=balls[i];b.position.x+=b.userData.vx;b.position.y+=b.userData.vy;b.position.z+=b.userData.vz;b.userData.vy-=0.014;if(b.position.y<0.32){b.position.y=0.32;b.userData.vy=Math.abs(b.userData.vy)*0.65}let hit=false;for(let j=targets.length-1;j>=0;j--){const t=targets[j];if(t.userData.type==="crystal"){if(b.position.distanceTo(t.position)<t.userData.radius+0.45){shatter(t.position,t.userData.color,12);playSound([1320,1760,2240],"sine",0.22,0.1);scene.remove(t);targets.splice(j,1);ballCount+=3;streak++;if(streak>=5)multiShot=2;if(streak>=12)multiShot=3;updateUI();hit=true;break}}else if(t.userData.type==="barrier"){if(Math.abs(b.position.x-t.position.x)<t.userData.halfW+0.35&&Math.abs(b.position.y-t.position.y)<t.userData.halfH+0.35&&Math.abs(b.position.z-t.position.z)<0.7){shatter(t.position,t.userData.color,18);playSound([950,1420,1980,2510],"triangle",0.22,0.08);scene.remove(t);targets.splice(j,1);hit=true;break}}}if(hit){b.userData.vz*=-0.35;b.userData.vy+=0.12}if(b.position.z<-75||b.position.z>10||b.position.y<-2){scene.remove(b);balls.splice(i,1)}}
+for(let i=targets.length-1;i>=0;i--){const t=targets[i];t.position.z+=speed;if(t.userData.spin)t.rotation.y+=0.04;if(t.userData.movePhase!==undefined){t.userData.movePhase+=0.035;t.position.x=Math.sin(t.userData.movePhase)*2.8}if(t.userData.type==="barrier"&&t.position.z>camera.position.z-0.8){shatter(t.position,t.userData.color,20);playSound([110],"sawtooth",0.4,0.28);scene.remove(t);targets.splice(i,1);ballCount=Math.max(0,ballCount-10);streak=0;multiShot=1;shakeTime=14;updateUI();if(ballCount<=0){gameOver();break}}else if(t.position.z>camera.position.z+1){if(t.userData.type==="crystal"){streak=0;multiShot=1}scene.remove(t);targets.splice(i,1)}}
+if(ballCount<=0&&balls.length===0&&running)gameOver();updateUI()}
+for(let i=shards.length-1;i>=0;i--){const s=shards[i];s.position.x+=s.userData.vx;s.position.y+=s.userData.vy;s.position.z+=s.userData.vz;s.userData.vy-=0.012;s.rotation.x+=s.userData.rx;s.rotation.y+=s.userData.ry;s.userData.life--;if(s.userData.life<=0){scene.remove(s);shards.splice(i,1)}}
+if(shakeTime>0){camera.position.x=(Math.random()-0.5)*0.35;camera.position.y=2.2+(Math.random()-0.5)*0.35;shakeTime--}else{camera.position.x+=(0-camera.position.x)*0.2;camera.position.y+=(2.2-camera.position.y)*0.2}
+renderer.render(scene,camera)}animate();
+window.addEventListener("resize",()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight)});
+</script>
 </body>
 </html>
