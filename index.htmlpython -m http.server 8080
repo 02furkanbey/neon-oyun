@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Neon Dodge</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body { margin: 0; background: #090a0f; color: #fff; font-family: 'Segoe UI', sans-serif; overflow: hidden; }
+    canvas { display: block; touch-action: none; }
+    #hud {
+      position: absolute; top: 15px; left: 0; width: 100%;
+      display: flex; justify-content: space-between; padding: 0 20px;
+      font-size: 18px; font-weight: bold; pointer-events: none;
+    }
+    .badge { background: rgba(255,255,255,0.1); padding: 6px 14px; border-radius: 20px; backdrop-filter: blur(4px); }
+    #menu {
+      position: absolute; inset: 0; background: rgba(9, 10, 15, 0.85);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 20px;
+    }
+    h1 { font-size: 38px; margin: 0 0 10px; color: #38bdf8; text-shadow: 0 0 15px #38bdf8; }
+    p { color: #94a3b8; margin-bottom: 25px; font-size: 15px; }
+    button {
+      background: linear-gradient(135deg, #38bdf8, #818cf8); border: none;
+      color: #090a0f; font-size: 20px; font-weight: bold; padding: 14px 40px;
+      border-radius: 30px; box-shadow: 0 0 20px rgba(56, 189, 248, 0.5); cursor: pointer;
+    }
+    button:active { transform: scale(0.95); }
+  </style>
+</head>
+<body>
+
+  <div id="hud">
+    <div class="badge" id="skorYazi">Skor: 0</div>
+    <div class="badge" id="rekorYazi">Rekor: 0</div>
+    <div class="badge" id="canYazi">❤️❤️❤️</div>
+  </div>
+
+  <div id="menu">
+    <h1 id="baslik">NEON KAÇIŞ</h1>
+    <p id="altYazi">Parmağını sağa sola kaydır. Yeşil enerjileri topla, kırmızı meteorlardan kaç!</p>
+    <button onclick="oyunuBaslat()">OYNA</button>
+  </div>
+
+  <canvas id="oyun"></canvas>
+
+  <script>
+    const canvas = document.getElementById("oyun");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let aktif = false, skor = 0, can = 3, hizCarpani = 1;
+    let rekor = localStorage.getItem("neonRekor") || 0;
+    document.getElementById("rekorYazi").innerText = "Rekor: " + rekor;
+
+    const oyuncu = { x: canvas.width / 2, y: canvas.height - 90, r: 18 };
+    let nesneler = [];
+    let parcaciklar = [];
+    let yildizlar = Array.from({ length: 40 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      s: Math.random() * 2 + 1
+    }));
+
+    // Dokunmatik kontrol
+    canvas.addEventListener("touchmove", (e) => {
+      if (!aktif) return;
+      oyuncu.x = Math.max(oyuncu.r, Math.min(canvas.width - oyuncu.r, e.touches[0].clientX));
+    });
+    canvas.addEventListener("touchstart", (e) => {
+      if (!aktif) return;
+      oyuncu.x = Math.max(oyuncu.r, Math.min(canvas.width - oyuncu.r, e.touches[0].clientX));
+    });
+
+    function patlamaYap(x, y, renk) {
+      for (let i = 0; i < 14; i++) {
+        parcaciklar.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 8,
+          vy: (Math.random() - 0.5) * 8,
+          life: 1,
+          renk
+        });
+      }
+    }
+
+    function oyunuBaslat() {
+      skor = 0; can = 3; hizCarpani = 1; nesneler = []; parcaciklar = [];
+      oyuncu.x = canvas.width / 2;
+      aktif = true;
+      document.getElementById("menu").style.display = "none";
+      hudGuncelle();
+    }
+
+    function hudGuncelle() {
+      document.getElementById("skorYazi").innerText = "Skor: " + skor;
+      document.getElementById("canYazi").innerText = "❤️".repeat(Math.max(0, can));
+    }
+
+    function oyunBitti() {
+      aktif = false;
+      if (skor > rekor) {
+        rekor = skor;
+        localStorage.setItem("neonRekor", rekor);
+        document.getElementById("rekorYazi").innerText = "Rekor: " + rekor;
+      }
+      document.getElementById("baslik").innerText = "OYUN BİTTİ";
+      document.getElementById("altYazi").innerText = "Toplam Skorun: " + skor + " | En Yüksek Rekor: " + rekor;
+      document.querySelector("button").innerText = "TEKRAR OYNA";
+      document.getElementById("menu").style.display = "flex";
+    }
+
+    let sayac = 0;
+    function dongu() {
+      ctx.fillStyle = "#090a0f";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Arka plan yıldızları
+      ctx.fillStyle = "rgba(255,255,255,0.3)";
+      yildizlar.forEach(y => {
+        y.y += y.s * (aktif ? hizCarpani : 0.4);
+        if (y.y > canvas.height) { y.y = 0; y.x = Math.random() * canvas.width; }
+        ctx.fillRect(y.x, y.y, y.s, y.s);
+      });
+
+      if (aktif) {
+        sayac++;
+        hizCarpani = 1 + skor * 0.015;
+
+        // Yeni nesne üretimi
+        if (sayac % Math.max(18, Math.floor(35 - skor * 0.3)) === 0) {
+          const tur = Math.random() < 0.72 ? "dusman" : "puan";
+          nesneler.push({
+            x: Math.random() * (canvas.width - 40) + 20,
+            y: -20,
+            r: tur === "dusman" ? 16 : 12,
+            hiz: (Math.random() * 2 + 4) * hizCarpani,
+            tur
+          });
+        }
+
+        // Oyuncu çizimi (Neon Gemi)
+        ctx.save();
+        ctx.shadowBlur = 18;
+        ctx.shadowColor = "#38bdf8";
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.moveTo(oyuncu.x, oyuncu.y - 22);
+        ctx.lineTo(oyuncu.x - 18, oyuncu.y + 16);
+        ctx.lineTo(oyuncu.x + 18, oyuncu.y + 16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Nesneleri güncelle ve çiz
+        for (let i = nesneler.length - 1; i >= 0; i--) {
+          let n = nesneler[i];
+          n.y += n.hiz;
+
+          ctx.save();
+          ctx.shadowBlur = 15;
+          ctx.shadowColor = n.tur === "dusman" ? "#f43f5e" : "#4ade80";
+          ctx.fillStyle = n.tur === "dusman" ? "#f43f5e" : "#4ade80";
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Çarpışma kontrolü
+          const mesafe = Math.hypot(oyuncu.x - n.x, oyuncu.y - n.y);
+          if (mesafe < oyuncu.r + n.r) {
+            if (n.tur === "puan") {
+              skor += 10;
+              patlamaYap(n.x, n.y, "#4ade80");
+            } else {
+              can--;
+              patlamaYap(n.x, n.y, "#f43f5e");
+              if (can <= 0) oyunBitti();
+            }
+            hudGuncelle();
+            nesneler.splice(i, 1);
+            continue;
+          }
+
+          if (n.y > canvas.height + 30) {
+            if (n.tur === "dusman") { skor += 1; hudGuncelle(); }
+            nesneler.splice(i, 1);
+          }
+        }
+      }
+
+      // Parçacık efektleri
+      for (let i = parcaciklar.length - 1; i >= 0; i--) {
+        let p = parcaciklar[i];
+        p.x += p.vx; p.y += p.vy; p.life -= 0.04;
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.renk;
+        ctx.fillRect(p.x, p.y, 4, 4);
+        ctx.globalAlpha = 1;
+        if (p.life <= 0) parcaciklar.splice(i, 1);
+      }
+
+      requestAnimationFrame(dongu);
+    }
+    dongu();
+  </script>
+</body>
+</html>
+
